@@ -14,13 +14,11 @@ RSpec.describe "API::V1::Users", type: :request do
         }
       end
 
-      it "creates a new user" do
-        aggregate_failures "verify response" do
-          expect {
-            post api_v1_users_path, params: valid_params
-          }.to change(User, :count).by(1)
-          expect(response).to have_http_status(:created)
-        end
+      it "creates a new user", :aggregate_failures do
+        expect {
+          post api_v1_users_path, params: valid_params
+        }.to change(User, :count).by(1)
+        expect(response).to have_http_status(:created)
       end
     end
   end

@@ -1,0 +1,28 @@
+version: "3"
+
+services:
+  web:
+    build: .
+    # volumes:
+    #   - .:/rails
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      RAILS_ENV: development
+      REDIS_URL: redis://redis:6379
+      DB_HOST: db
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+
+    volumes:
+      - postgresql:/var/lib/postgresql
+    ports:
+      - 5432:5432
+volumes:
+  postgresql:

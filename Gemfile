@@ -37,6 +37,7 @@ gem "bcrypt"
 gem "blueprinter"
 gem "oj"
 gem "jwt"
+gem "pg_search"
 gem "vite_rails"
 
 group :development, :test do
@@ -53,9 +54,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
   gem "rspec-rails"
   gem "factory_bot_rails", "~> 6.5"
-
   gem "shoulda-matchers"
-
   gem "faker"
 end
 

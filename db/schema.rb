@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_11_204801) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_11_215239) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,11 +20,13 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_11_204801) do
     t.string "genre"
     t.string "isbn"
     t.string "publisher"
+    t.virtual "searchable", type: :tsvector, as: "((setweight(to_tsvector('simple'::regconfig, (title)::text), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, (author)::text), 'B'::\"char\")) || setweight(to_tsvector('simple'::regconfig, (genre)::text), 'C'::\"char\"))", stored: true
     t.string "title"
     t.integer "total_copies"
     t.datetime "updated_at", null: false
     t.integer "year_of_publication"
     t.index ["isbn"], name: "index_books_on_isbn", unique: true
+    t.index ["searchable"], name: "index_books_on_searchable", using: :gin
   end
 
   create_table "users", force: :cascade do |t|

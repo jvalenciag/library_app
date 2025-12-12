@@ -33,11 +33,26 @@ gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
 gem "image_processing", "~> 1.2"
+
+# Authentication library
 gem "bcrypt"
+
+# JSON serialization library
 gem "blueprinter"
+
+# Fast JSON parsing and serialization
 gem "oj"
+
+# JWT token authentication
 gem "jwt"
+
+# Full text search capabilities
 gem "pg_search"
+
+# Authorization library
+gem "pundit", "~> 2.5"
+
+# Vite integration for Rails
 gem "vite_rails"
 
 group :development, :test do

@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     namespace :v1 do
       resource :sessions, only: [ :create, :destroy ]
       resources :users, only: [ :create ]
+      resources :books, only: [ :index, :show, :create, :update, :destroy ]
     end
   end
 end

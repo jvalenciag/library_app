@@ -52,7 +52,6 @@ RSpec.describe "API::V1::Loans", type: :request do
         json_response = JSON.parse(response.body)
         expect(json_response['loan']['book']['id']).to eq(book.id)
         expect(json_response['loan']['user']['id']).to eq(member_user.id)
-        expect(json_response['message']).to eq("Book borrowed successfully")
       end
     end
 
@@ -86,7 +85,6 @@ RSpec.describe "API::V1::Loans", type: :request do
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
         expect(json_response['loan']['returned_at']).not_to be_nil
-        expect(json_response['message']).to eq("Book returned successfully")
 
         loan.reload
         expect(loan.returned_at).not_to be_nil

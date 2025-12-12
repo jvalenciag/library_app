@@ -15,21 +15,21 @@ class API::V1::BooksController < ApplicationController
   def show
     @book = Book.find(params[:id])
     authorize @book
-    render json: BookBlueprint.render(@book)
+    render json: BookBlueprint.render(@book, root: :book)
   end
 
   def create
     authorize Book
     @book = Book.create!(book_params)
 
-    render json: BookBlueprint.render(@book), status: :created
+    render json: BookBlueprint.render(@book, root: :book), status: :created
   end
 
   def update
     @book = Book.find(params[:id])
     authorize @book
     @book.update!(book_params)
-    render json: BookBlueprint.render(@book)
+    head :no_content
   end
 
   def destroy

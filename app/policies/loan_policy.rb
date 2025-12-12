@@ -8,7 +8,7 @@ class LoanPolicy < ApplicationPolicy
   end
 
   def update?
-    user.librarian?
+    user.librarian? || record.user_id == user.id
   end
 
   def show?

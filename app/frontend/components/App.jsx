@@ -5,6 +5,7 @@ import Login from './Login'
 import Register from './Register'
 import Dashboard from './Dashboard'
 import Books from './Books'
+import MyLoans from './MyLoans'
 import Layout from './Layout'
 
 function ProtectedRoute({ children }) {
@@ -35,6 +36,16 @@ function App() {
               <ProtectedRoute>
                 <Layout>
                   <Books />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/loans"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <MyLoans />
                 </Layout>
               </ProtectedRoute>
             }

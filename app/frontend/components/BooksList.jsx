@@ -8,6 +8,7 @@ export default function BooksList({ onEdit, version = 0 }) {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [borrowLoading, setBorrowLoading] = useState({})
 
   const fetchBooks = async () => {
     setLoading(true)
@@ -34,6 +35,25 @@ export default function BooksList({ onEdit, version = 0 }) {
     } catch (e) {
       setError('Delete failed')
     }
+  }
+
+  const handleBorrow = async (bookId) => {
+    setBorrowLoading(prev => ({ ...prev, [bookId]: true }))
+    setError('')
+    try {
+      await api.post('/loans', { book_id: bookId })
+      fetchBooks() // Refresh to update available_copies
+      alert('Book borrowed successfully!')
+    } catch (e) {
+      const errorMsg = e.response?.data?.errors?.[0] || 'Failed to borrow book'
+      setError(errorMsg)
+    } finally {
+      setBorrowLoading(prev => ({ ...prev, [bookId]: false }))
+    }
+  }
+
+  const canBorrow = (book) => {
+    return (user?.role === 'member') && book.available_copies > 0
   }
 
   return (
@@ -69,8 +89,8 @@ export default function BooksList({ onEdit, version = 0 }) {
                   <th className="py-3 px-2">Author</th>
                   <th className="py-3 px-2">Genre</th>
                   <th className="py-3 px-2">ISBN</th>
-                  <th className="py-3 px-2">Copies</th>
-                  {isLibrarian && <th className="py-3 px-2">Actions</th>}
+                  <th className="py-3 px-2">Available</th>
+                  <th className="py-3 px-2">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -80,13 +100,32 @@ export default function BooksList({ onEdit, version = 0 }) {
                     <td className="py-3 px-2">{b.author}</td>
                     <td className="py-3 px-2">{b.genre}</td>
                     <td className="py-3 px-2 font-mono text-xs">{b.isbn}</td>
-                    <td className="py-3 px-2">{b.total_copies}</td>
-                    {isLibrarian && (
-                      <td className="py-3 px-2">
-                        <button onClick={() => onEdit(b)} className="px-2 py-1 text-xs bg-gray-200 rounded mr-2 hover:bg-gray-300">Edit</button>
-                        <button onClick={() => handleDelete(b)} className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
-                      </td>
-                    )}
+                    <td className="py-3 px-2">
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                        b.available_copies > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                      }`}>
+                        {b.available_copies}/{b.total_copies}
+                      </span>
+                    </td>
+                    <td className="py-3 px-2">
+                      <div className="flex gap-2">
+                        {canBorrow(b) && (
+                          <button 
+                            onClick={() => handleBorrow(b.id)} 
+                            disabled={borrowLoading[b.id]}
+                            className="px-2 py-1 text-xs bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {borrowLoading[b.id] ? 'Borrowing...' : 'Borrow'}
+                          </button>
+                        )}
+                        {isLibrarian && (
+                          <>
+                            <button onClick={() => onEdit(b)} className="px-2 py-1 text-xs bg-gray-200 rounded hover:bg-gray-300">Edit</button>
+                            <button onClick={() => handleDelete(b)} className="px-2 py-1 text-xs bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
+                          </>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -104,14 +143,29 @@ export default function BooksList({ onEdit, version = 0 }) {
                 <p className="text-sm text-gray-600 mb-1">by {b.author}</p>
                 <div className="flex justify-between items-center text-xs text-gray-500 mb-3">
                   <span className="font-mono">{b.isbn}</span>
-                  <span>{b.total_copies} copies</span>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                    b.available_copies > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                  }`}>
+                    {b.available_copies}/{b.total_copies} available
+                  </span>
                 </div>
-                {isLibrarian && (
-                  <div className="flex gap-2 pt-2 border-t">
-                    <button onClick={() => onEdit(b)} className="flex-1 px-3 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300">Edit</button>
-                    <button onClick={() => handleDelete(b)} className="flex-1 px-3 py-2 text-sm bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
-                  </div>
-                )}
+                <div className="flex gap-2 pt-2 border-t">
+                  {canBorrow(b) && (
+                    <button 
+                      onClick={() => handleBorrow(b.id)} 
+                      disabled={borrowLoading[b.id]}
+                      className="flex-1 px-3 py-2 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50"
+                    >
+                      {borrowLoading[b.id] ? 'Borrowing...' : 'Borrow'}
+                    </button>
+                  )}
+                  {isLibrarian && (
+                    <>
+                      <button onClick={() => onEdit(b)} className="flex-1 px-3 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300">Edit</button>
+                      <button onClick={() => handleDelete(b)} className="flex-1 px-3 py-2 text-sm bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
           </div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_11_215239) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_12_164446) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,19 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_11_215239) do
     t.index ["searchable"], name: "index_books_on_searchable", using: :gin
   end
 
+  create_table "loans", force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "due_date", null: false
+    t.datetime "returned_at"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["book_id"], name: "index_loans_on_book_id"
+    t.index ["user_id", "book_id", "returned_at"], name: "index_active_loans"
+    t.index ["user_id", "book_id"], name: "index_unique_active_loan_per_user_book", unique: true, where: "(returned_at IS NULL)"
+    t.index ["user_id"], name: "index_loans_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email"
@@ -37,4 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_11_215239) do
     t.datetime "updated_at", null: false
     t.string "username"
   end
+
+  add_foreign_key "loans", "books"
+  add_foreign_key "loans", "users"
 end

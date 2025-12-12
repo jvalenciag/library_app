@@ -18,6 +18,7 @@ Rails.application.routes.draw do
       resource :sessions, only: [ :create, :destroy ]
       resources :users, only: [ :create ]
       resources :books, only: [ :index, :show, :create, :update, :destroy ]
+      resources :loans, only: [ :index, :create, :update ]
     end
   end
 

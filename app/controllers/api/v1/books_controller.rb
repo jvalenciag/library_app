@@ -9,26 +9,27 @@ class API::V1::BooksController < ApplicationController
 
     # TODO: Add pagination
 
-    render json: { books: @books }
+    render json: BookBlueprint.render(@books, root: :books)
   end
 
   def show
     @book = Book.find(params[:id])
     authorize @book
-    render json: { book: @book }
+    render json: BookBlueprint.render(@book)
   end
 
   def create
     authorize Book
     @book = Book.create!(book_params)
 
-    render json: { book: @book }, status: :created
+    render json: BookBlueprint.render(@book), status: :created
   end
 
   def update
     @book = Book.find(params[:id])
     authorize @book
     @book.update!(book_params)
+    render json: BookBlueprint.render(@book)
   end
 
   def destroy

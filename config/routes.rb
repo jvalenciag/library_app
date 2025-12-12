@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  get "homepage/index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -10,7 +11,7 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "homepage#index"
 
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
@@ -18,5 +19,9 @@ Rails.application.routes.draw do
       resources :users, only: [ :create ]
       resources :books, only: [ :index, :show, :create, :update, :destroy ]
     end
+  end
+
+  get "*path", to: "homepage#index", constraints: ->(req) do
+    req.format == :html && !req.path.starts_with?("/api") # ensures it only handles HTML requests, not API calls
   end
 end

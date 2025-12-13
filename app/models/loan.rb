@@ -25,7 +25,7 @@ class Loan < ApplicationRecord
   end
 
   def set_due_date
-    self.due_date ||= default_days_for_loan.days.from_now
+    self.due_date ||= default_days_for_loan.days.from_now.end_of_day
   end
 
   def default_days_for_loan

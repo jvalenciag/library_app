@@ -37,3 +37,54 @@ BOOK_SEED_COUNT.times do |i|
     total_copies: rand(1..10),
   )
 end
+
+# Overdue loans for testing
+member = User.find_by(role: "member")
+books = Book.limit(5)
+
+books.each do |book|
+  Loan.create!(
+    user: member,
+    book: book,
+    due_date: (Date.current - rand(1..10).days).end_of_day,
+    returned_at: nil
+  )
+end
+
+# Active loans for testing
+books = Book.offset(5).limit(5)
+
+books.each do |book|
+  Loan.create!(
+    user: member,
+    book: book,
+    due_date: (Date.current + rand(1..10).days).end_of_day,
+    returned_at: nil
+  )
+end
+
+# Books due today for testing
+books = Book.offset(10).limit(5)
+
+books.each do |book|
+  Loan.create!(
+    user: member,
+    book: book,
+    due_date: Date.current.end_of_day,
+    returned_at: nil
+  )
+end
+
+# Returned loans for testing
+books = Book.offset(15).limit(5)
+
+books.each do |book|
+  Loan.create!(
+    user: member,
+    book: book,
+    due_date: (Date.current - rand(10..20).days).end_of_day,
+    returned_at: Date.current - rand(1..5).days
+  )
+end
+
+puts "Seeded #{User.count} users and #{Book.count} books."

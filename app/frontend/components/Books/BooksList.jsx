@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import api from '../services/api'
-import { useAuth } from '../contexts/AuthContext'
+import api from '../../services/api'
+import { useAuth } from '../../contexts/AuthContext'
 
 export default function BooksList({ onEdit, version = 0 }) {
   const { user } = useAuth()

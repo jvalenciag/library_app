@@ -52,7 +52,7 @@ export default function Layout({ children }) {
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
-                  My Loans
+                  Loans
                 </Link>
               </div>
             </div>
@@ -126,7 +126,7 @@ export default function Layout({ children }) {
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
               >
-                My Loans
+                Loans
               </Link>
             </div>
             <div className="px-4 py-3 border-t">

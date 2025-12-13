@@ -19,6 +19,7 @@ Rails.application.routes.draw do
       resources :users, only: [ :create ]
       resources :books, only: [ :index, :show, :create, :update, :destroy ]
       resources :loans, only: [ :index, :create, :update ]
+      resource :stats, only: [ :show ]
     end
   end
 

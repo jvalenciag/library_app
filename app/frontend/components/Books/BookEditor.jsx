@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Modal from 'react-modal'
-import api from '../services/api'
+import api from '../../services/api'
 
 // Set app element for accessibility
 if (typeof window !== 'undefined') {

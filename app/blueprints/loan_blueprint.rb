@@ -7,6 +7,6 @@ class LoanBlueprint < Blueprinter::Base
   association :book, blueprint: BookBlueprint
 
   field :overdue do |loan, _options|
-    loan.due_date < Time.current && loan.returned_at.nil?
+    loan.due_date.end_of_day < Time.current && loan.returned_at.nil?
   end
 end

@@ -24,7 +24,7 @@ class ApplicationController < ActionController::Base
   end
 
   def record_invalid(e)
-    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_content
   end
 
   def user_not_authorized

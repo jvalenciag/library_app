@@ -66,7 +66,7 @@ RSpec.describe "API::V1::Loans", type: :request do
           post api_v1_loans_path, params: { book_id: book.id }
         }.not_to change(Loan, :count)
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         json_response = JSON.parse(response.body)
         expect(json_response['errors']).to include('Book is not available')
       end
@@ -76,7 +76,7 @@ RSpec.describe "API::V1::Loans", type: :request do
   describe "PUT /api/v1/loans/:id" do
     let!(:loan) { Loan.create!(user: member_user, book: book, due_date: 7.days.from_now) }
 
-    context "as the loan owner" do
+    context "as a librarian" do
       before { sign_in(member_user) }
 
       it "returns the book" do
@@ -96,7 +96,7 @@ RSpec.describe "API::V1::Loans", type: :request do
         it "returns an error" do
           put api_v1_loan_path(loan)
 
-          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).to have_http_status(:unprocessable_content)
           json_response = JSON.parse(response.body)
           expect(json_response['error']).to eq("Book already returned")
         end

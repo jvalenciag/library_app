@@ -6,10 +6,13 @@ class API::V1::BooksController < ApplicationController
     else
       @books = Book.all
     end
+    @books = @books.left_outer_joins(:active_loans)
+      .select("books.*, COUNT(loans.id) AS active_loans_count")
+      .group("books.id")
 
     # TODO: Add pagination
 
-    render json: BookBlueprint.render(@books, root: :books)
+    render json: BookBlueprint.render(@books, root: :books, view: :with_availability)
   end
 
   def show

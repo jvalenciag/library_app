@@ -10,16 +10,12 @@ class API::V1::LoansController < ApplicationController
     authorize Loan
     @book = Book.find(params[:book_id])
 
-    @loan = Loan.new(
+    @loan = Loan.create!(
       user: current_user,
       book: @book
     )
 
-    if @loan.save
-      render json: LoanBlueprint.render(@loan, root: :loan), status: :created
-    else
-      render json: { errors: @loan.errors.full_messages }, status: :unprocessable_entity
-    end
+    render json: LoanBlueprint.render(@loan, root: :loan), status: :created
   end
 
   def update
@@ -30,7 +26,7 @@ class API::V1::LoansController < ApplicationController
       @loan.update!(returned_at: Time.current)
       render json: LoanBlueprint.render(@loan, root: :loan)
     else
-      render json: { error: "Book already returned" }, status: :unprocessable_entity
+      render json: { error: "Book already returned" }, status: :unprocessable_content
     end
   end
 end

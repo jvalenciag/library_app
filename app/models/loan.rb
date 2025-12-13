@@ -4,9 +4,10 @@ class Loan < ApplicationRecord
 
   scope :active, -> { where(returned_at: nil) }
   scope :returned, -> { where.not(returned_at: nil) }
-  scope :overdue, -> { active.where('due_date < ?', Time.current) }
+  scope :overdue, -> { active.where("due_date < ?", Time.current) }
 
   validates :due_date, presence: true
+  validate :user_can_borrow, on: :create
   validate :book_available, on: :create
 
   before_validation :set_due_date, on: :create
@@ -14,10 +15,20 @@ class Loan < ApplicationRecord
   private
 
   def book_available
-    errors.add(:book, 'is not available') if book&.available_copies&.zero?
+    errors.add(:book, "is not available") if book&.available_copies&.zero?
+  end
+
+  def user_can_borrow
+    if user.loans.where(book: book).active.any?
+      errors.add(:user, "has already borrowed this book")
+    end
   end
 
   def set_due_date
-    self.due_date ||= 14.days.from_now
+    self.due_date ||= default_days_for_loan.days.from_now
+  end
+
+  def default_days_for_loan
+    ENV.fetch("DEFAULT_DAYS_FOR_LOAN", 14).to_i
   end
 end

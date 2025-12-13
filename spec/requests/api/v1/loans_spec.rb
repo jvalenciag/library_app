@@ -7,12 +7,13 @@ RSpec.describe "API::V1::Loans", type: :request do
 
   describe "GET /api/v1/loans" do
     context "as a member" do
-      before { sign_in(member_user) }
+      before do
+        sign_in(member_user)
+        create(:loan, due_date: 7.days.from_now)
+      end
 
       it "returns only the member's loans" do
         my_loan = Loan.create!(user: member_user, book: book, due_date: 7.days.from_now)
-        other_user = create(:user, :member)
-        other_loan = Loan.create!(user: other_user, book: create(:book), due_date: 7.days.from_now)
 
         get api_v1_loans_path
 
@@ -24,12 +25,12 @@ RSpec.describe "API::V1::Loans", type: :request do
     end
 
     context "as a librarian" do
-      before { sign_in(librarian_user) }
+      before do
+        sign_in(librarian_user)
+        create_list(:loan, 2, user: member_user, due_date: 7.days.from_now)
+      end
 
       it "returns all loans" do
-        loan1 = Loan.create!(user: member_user, book: book, due_date: 7.days.from_now)
-        loan2 = Loan.create!(user: librarian_user, book: create(:book), due_date: 7.days.from_now)
-
         get api_v1_loans_path
 
         expect(response).to have_http_status(:ok)
@@ -71,13 +72,29 @@ RSpec.describe "API::V1::Loans", type: :request do
         expect(json_response['errors']).to include('Book is not available')
       end
     end
+
+    context "when user has already a copy of the book loaned" do
+      before do
+        Loan.create!(user: member_user, book: book, due_date: 7.days.from_now)
+      end
+
+      it "returns an error" do
+        expect {
+          post api_v1_loans_path, params: { book_id: book.id }
+        }.not_to change(Loan, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        json_response = JSON.parse(response.body)
+        expect(json_response['errors']).to include('User has already borrowed this book')
+      end
+    end
   end
 
   describe "PUT /api/v1/loans/:id" do
     let!(:loan) { Loan.create!(user: member_user, book: book, due_date: 7.days.from_now) }
 
     context "as a librarian" do
-      before { sign_in(member_user) }
+      before { sign_in(librarian_user) }
 
       it "returns the book" do
         put api_v1_loan_path(loan)
@@ -103,15 +120,13 @@ RSpec.describe "API::V1::Loans", type: :request do
       end
     end
 
-    context "as a librarian" do
-      before { sign_in(librarian_user) }
+    context "as a member" do
+      before { sign_in(member_user) }
 
-      it "can return any loan" do
+      it "can't return a loan" do
         put api_v1_loan_path(loan)
 
-        expect(response).to have_http_status(:ok)
-        loan.reload
-        expect(loan.returned_at).not_to be_nil
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end

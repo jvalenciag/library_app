@@ -2,7 +2,7 @@ class API::V1::BooksController < ApplicationController
   def index
     authorize Book
     if params[:query].present?
-      @books = Book.search_all(params[:query])
+      @books = Book.search_all(params[:query]).reorder("")
     else
       @books = Book.all
     end

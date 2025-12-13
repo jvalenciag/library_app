@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Loan, type: :model do
+  subject { build(:loan) }
+
   describe 'associations' do
     it { is_expected.to belong_to(:user) }
     it { is_expected.to belong_to(:book) }
@@ -53,7 +55,7 @@ RSpec.describe Loan, type: :model do
     it 'sets due_date to 14 days from now by default' do
       loan = Loan.new(user: user, book: book)
       loan.valid?
-      expect(loan.due_date).to be_within(1.second).of(14.days.from_now)
+      expect(loan.due_date).to be_within(1.second).of(14.days.from_now.end_of_day)
     end
 
     it 'does not override manually set due_date' do

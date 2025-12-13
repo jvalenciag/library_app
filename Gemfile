@@ -52,6 +52,9 @@ gem "pg_search"
 # Authorization library
 gem "pundit", "~> 2.5"
 
+# Pagination library
+# gem "pagy"
+
 # Vite integration for Rails
 gem "vite_rails"
 

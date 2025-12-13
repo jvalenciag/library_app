@@ -19,7 +19,7 @@ class Loan < ApplicationRecord
   end
 
   def user_can_borrow
-    if user.loans.where(book: book).active.any?
+    if user && user.loans.active.where(book: book).any?
       errors.add(:user, "has already borrowed this book")
     end
   end

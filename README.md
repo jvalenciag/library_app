@@ -289,12 +289,14 @@ app/frontend/
 
 This setup enables a modern React SPA experience while maintaining Rails conventions for routing, API, and server-side concerns.
 
-## Notes
+### Notes
 
 - `.key` files are commented out in .gitignore on purpose for convenience to allow sharing credentials in this exercise context.
 
 
 ## Task Management Promt
+
+Repo available at: https://github.com/jvalenciag/task_management_ai_generated
 
 With clean new rails project, in planning mode I prompted Copilot(Claude-Opus) with:
 

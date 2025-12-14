@@ -1,12 +1,11 @@
 import React from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from '../contexts/AuthContext'
-import Login from './Login'
-import Register from './Register'
-import Dashboard from './Dashboard'
-import Books from './Books'
-import MyLoans from './MyLoans'
-import Layout from './Layout'
+import { Login, Register } from '../views/Auth'
+import Dashboard from '../views/Dashboard'
+import Books from '../views/Books'
+import Loans from '../views/Loans'
+import Layout from '../views/Layout'
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth()
@@ -45,7 +44,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <Layout>
-                  <MyLoans />
+                  <Loans />
                 </Layout>
               </ProtectedRoute>
             }

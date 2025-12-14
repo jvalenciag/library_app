@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
-import BooksList from './BooksList'
-import BookEditor from './BookEditor'
+import { BooksList, BookEditor } from './components'
 
 export default function Books() {
   const { user } = useAuth()

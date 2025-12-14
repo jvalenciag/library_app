@@ -1,28 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Link } from 'react-router-dom'
-import api from '../../services/api'
-import ActiveLoans from '../ActiveLoans'
+import ActiveLoans from './ActiveLoans'
+import { useLoans } from '../hooks'
 
 export default function MemberDashboard({ user }) {
-  const [loans, setLoans] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const fetchLoans = async () => {
-    setLoading(true)
-    try {
-      const res = await api.get('/loans')
-      setLoans(res.data.loans || [])
-    } catch (e) {
-      setError('Failed to load loans')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { fetchLoans() }, [])
-
-  const activeLoans = loans.filter(l => !l.returned_at)
+  const { activeLoans, loading, error } = useLoans()
 
   return (
     <div className="space-y-6">

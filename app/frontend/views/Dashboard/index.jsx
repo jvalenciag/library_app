@@ -1,7 +1,6 @@
 import React from 'react'
 import { useAuth } from '../../contexts/AuthContext'
-import MemberDashboard from './MemberDashboard'
-import LibrarianDashboard from './LibrarianDashboard'
+import { MemberDashboard, LibrarianDashboard } from './components'
 
 export default function Dashboard() {
   const { user } = useAuth()

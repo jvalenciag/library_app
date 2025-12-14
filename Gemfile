@@ -73,8 +73,9 @@ group :development, :test do
   gem "rspec-rails"
   gem "factory_bot_rails", "~> 6.5"
   gem "shoulda-matchers"
-  gem "faker"
 end
+
+gem "faker"
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
